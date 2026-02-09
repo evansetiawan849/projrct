@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Rapor Digital Pro - Fun & Modern</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Library SheetJS for Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@300;400;600;800&display=swap');
+
+        :root {
+            --primary: #6366f1;
+            --secondary: #f43f5e;
+            --accent: #10b981;
+            --bg: #f8fafc;
+        }
+
+        body {
+            background-color: var(--bg);
+            font-family: 'Bricolage Grotesque', sans-serif;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(244, 63, 94, 0.1) 0px, transparent 50%);
+            min-height: 100vh;
+            padding-bottom: env(safe-area-inset-bottom);
+            /* Safe area for iPhone X+ */
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .glass-card {
+                border-radius: 2rem;
+            }
+        }
+
+        .neo-button {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            touch-action: manipulation;
+            /* Optimizes tap on mobile */
+        }
+
+        .neo-button:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .neo-button:active {
+            transform: scale(0.95);
+        }
+
+        .input-fun {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .input-fun:focus {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        .custom-scroll {
+            -webkit-overflow-scrolling: touch;
+            /* Smooth scroll on iOS */
+            overscroll-behavior-x: contain;
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .tab-active {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 34px;
+            height: 18px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #e2e8f0;
+            transition: .4s;
+            border-radius: 20px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 12px;
+            width: 12px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--primary);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(16px);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- PRINT STYLES --- */
+        @media print {
+            @page {
+                margin: 1cm;
+                size: A4 portrait;
+            }
+
+            body {
+                background: white;
+                padding: 0;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .glass-card {
+                box-shadow: none;
+                border: 1px solid #ccc;
+                backdrop-filter: none;
+                background: white;
+            }
+
+            .print-full-width {
+                grid-column: span 12 !important;
+                width: 100% !important;
+            }
+
+            .print-black-text {
+                color: black !important;
+            }
+
+            .overflow-x-auto {
+                overflow: visible !important;
+            }
+
+            table {
+                width: 100% !important;
+                border: 1px solid #eee;
+            }
+
+            th,
+            td {
+                border-bottom: 1px solid #eee;
+                padding: 8px !important;
+                font-size: 10pt !important;
+            }
+
+            #reportContainer tr:last-child {
+                border-bottom: none;
+            }
+
+            #annualSummary p {
+                color: black !important;
+            }
+
+            #annualSummary div {
+                border: 1px solid #000;
+                background: transparent !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="p-4 md:p-8 text-slate-800">
+
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row items-center justify-between gap-6 md:gap-8 mb-8 md:mb-12">
+            <div class="animate__animated animate__fadeInLeft text-center md:text-left">
+                <div class="flex items-center justify-center md:justify-start gap-4 mb-2">
+                    <span
+                        class="bg-indigo-600 text-white text-[10px] font-black px-3 py-1 rounded-full tracking-widest uppercase print-black-text">Akademik
+                        2024/2025</span>
+                    <span id="currentSemBadge"
+                        class="bg-rose-500 text-white text-[10px] font-black px-3 py-1 rounded-full tracking-widest uppercase print-black-text">Semester
+                        1</span>
+                </div>
+                <h1 class="text-4xl md:text-5xl lg:text-7xl font-extrabold text-slate-900 tracking-tighter">
+                    Rapor<span class="text-indigo-600">.io</span>
+                </h1>
+                <p class="text-slate-500 mt-2 font-medium text-sm md:text-base">Pantau progres belajarmu dengan gaya.
+                </p>
+            </div>
+
+            <div class="animate__animated animate__zoomIn no-print">
+                <div class="glass-card p-2 flex gap-2">
+                    <button onclick="switchSemester(1)" id="btnSem1"
+                        class="neo-button flex-1 md:flex-none px-6 py-3 md:px-8 md:py-4 rounded-xl md:rounded-2xl font-black text-xs md:text-sm transition-all tab-active">SEM
+                        1</button>
+                    <button onclick="switchSemester(2)" id="btnSem2"
+                        class="neo-button flex-1 md:flex-none px-6 py-3 md:px-8 md:py-4 rounded-xl md:rounded-2xl font-black text-xs md:text-sm transition-all text-slate-400">SEM
+                        2</button>
+                </div>
+            </div>
+
+            <div class="animate__animated animate__fadeInRight text-center md:text-right">
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-1">Rata-Rata Kamu</p>
+                <div class="flex items-center gap-4 justify-center md:justify-end">
+                    <span id="globalAverage"
+                        class="text-6xl md:text-7xl font-black text-slate-900 leading-none">0.0</span>
+                    <div id="statusEmoji" class="text-4xl floating">✨</div>
+                </div>
+            </div>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Form Input (Hidden on Print) -->
+            <section class="lg:col-span-4 lg:sticky lg:top-8 h-fit animate__animated animate__fadeInUp no-print">
+                <div class="glass-card p-6 md:p-8 shadow-2xl shadow-indigo-100">
+                    <div class="flex items-center justify-between mb-8">
+                        <h2 class="text-xl md:text-2xl font-black text-slate-800 tracking-tight">Data & Nilai</h2>
+                        <div class="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20"
+                                fill="currentColor">
+                                <path
+                                    d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="space-y-5" id="inputContainer">
+                        <!-- Database Identitas -->
+                        <div class="space-y-3">
+                            <div>
+                                <label class="text-[10px] font-black text-slate-400 uppercase ml-2 mb-1 block">Nama
+                                    Siswa</label>
+                                <input type="text" id="studentName" list="studentOptions" oninput="updateIdentity()"
+                                    placeholder="Nama Lengkap"
+                                    class="input-nav-target input-fun w-full p-4 bg-slate-50 rounded-2xl font-bold text-slate-800 outline-none text-sm md:text-base">
+                                <datalist id="studentOptions"></datalist>
+                            </div>
+
+                            <div>
+                                <label class="text-[10px] font-black text-slate-400 uppercase ml-2 mb-1 block">Pilih
+                                    Kelas</label>
+                                <select id="fullGrade" onchange="handleClassChange()"
+                                    class="input-nav-target input-fun w-full p-4 bg-slate-50 rounded-2xl font-bold text-slate-800 outline-none appearance-none cursor-pointer text-sm md:text-base">
+                                    <option value="">-- Pilih Kelas --</option>
+                                    <!-- Opsi diisi otomatis via JS -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="h-px bg-slate-100 w-full my-2"></div>
+
+                        <!-- Mata Pelajaran -->
+                        <div>
+                            <label class="text-[10px] font-black text-indigo-400 uppercase ml-2 mb-1 block">Mata
+                                Pelajaran</label>
+                            <input type="text" id="subjectName" placeholder="Contoh: Matematika"
+                                class="input-nav-target input-fun w-full p-4 bg-white border-2 border-slate-100 rounded-2xl font-black text-slate-800 outline-none placeholder:font-bold focus:border-indigo-600 text-sm md:text-base">
+                        </div>
+
+                        <input type="hidden" id="editId">
+
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2 mb-1 block">1.
+                                        Exercise</label>
+                                    <input type="number" id="valEX" placeholder="0"
+                                        class="input-nav-target input-fun w-full p-4 bg-slate-50 rounded-2xl font-black text-indigo-600 outline-none">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2 mb-1 block">2.
+                                        Homework</label>
+                                    <input type="number" id="valHW" placeholder="0"
+                                        class="input-nav-target input-fun w-full p-4 bg-slate-50 rounded-2xl font-black text-indigo-600 outline-none">
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1 pr-2">
+                                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2">3. Daily Test
+                                        1</label>
+                                    <label class="switch">
+                                        <input type="checkbox" id="noDT1"
+                                            onchange="toggleField('valDT1', this.checked)">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <input type="number" id="valDT1" placeholder="0"
+                                    class="input-nav-target input-fun w-full p-4 bg-slate-50 rounded-2xl font-black outline-none">
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1 pr-2">
+                                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2">4. Daily Test
+                                        2</label>
+                                    <label class="switch">
+                                        <input type="checkbox" id="noDT2"
+                                            onchange="toggleField('valDT2', this.checked)">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <input type="number" id="valDT2" placeholder="0"
+                                    class="input-nav-target input-fun w-full p-4 bg-slate-50 rounded-2xl font-black outline-none">
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1 pr-2">
+                                    <label class="text-[10px] font-black text-indigo-400 uppercase ml-2">5. Practical
+                                        Test</label>
+                                    <label class="switch">
+                                        <input type="checkbox" id="noPT" onchange="toggleField('valPT', this.checked)">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <input type="number" id="valPT" placeholder="0"
+                                    class="input-nav-target input-fun w-full p-4 bg-indigo-50/50 rounded-2xl font-black text-indigo-700 outline-none">
+                            </div>
+
+                            <div>
+                                <label class="text-[10px] font-black text-rose-400 uppercase ml-2 mb-1 block">6.
+                                    Project</label>
+                                <input type="number" id="valPJ" placeholder="0"
+                                    class="input-nav-target input-fun w-full p-4 bg-rose-50/50 rounded-2xl font-black text-rose-600 outline-none">
+                            </div>
+
+                            <div class="pt-2">
+                                <div class="flex items-center justify-between mb-1 pr-2">
+                                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2">7. Final
+                                        Test</label>
+                                    <label class="switch">
+                                        <input type="checkbox" id="noFinal"
+                                            onchange="toggleField('valFinal', this.checked)">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <input type="number" id="valFinal" placeholder="0"
+                                    class="input-nav-target input-fun w-full p-5 bg-white border-2 border-slate-200 rounded-3xl font-black text-center text-slate-900 text-3xl outline-none focus:border-indigo-600 transition-all">
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-3 pt-4">
+                            <button id="btnSubmit" onclick="saveEntry()"
+                                class="neo-button w-full py-5 bg-indigo-600 text-white font-black rounded-2xl shadow-xl shadow-indigo-100 uppercase tracking-widest text-sm">Simpan
+                                Nilai (Enter)</button>
+                            <button id="btnCancel" onclick="cancelEdit()"
+                                class="hidden w-full py-4 bg-slate-100 text-slate-400 font-bold rounded-2xl uppercase text-xs tracking-widest">Batalkan
+                                Edit</button>
+
+                            <button onclick="exportToExcel()"
+                                class="neo-button w-full py-4 bg-emerald-500 text-white font-black rounded-2xl shadow-lg shadow-emerald-100 uppercase tracking-widest text-xs flex items-center justify-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                Ekspor ke Excel (.xlsx)
+                            </button>
+
+                            <div class="grid grid-cols-2 gap-2 mt-2">
+                                <button onclick="exportData()"
+                                    class="py-3 bg-white border-2 border-slate-100 rounded-2xl font-black text-[10px] text-slate-600 hover:bg-slate-50 transition-all uppercase tracking-widest">Backup
+                                    JSON</button>
+                                <button onclick="document.getElementById('importInput').click()"
+                                    class="py-3 bg-white border-2 border-slate-100 rounded-2xl font-black text-[10px] text-slate-600 hover:bg-slate-50 transition-all uppercase tracking-widest">Pulihkan
+                                    Data</button>
+                                <input type="file" id="importInput" class="hidden" accept=".json"
+                                    onchange="importData(event)">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tabel & Summary -->
+            <section
+                class="lg:col-span-8 space-y-6 md:space-y-8 animate__animated animate__fadeInRight print-full-width">
+                <!-- Profile Card Display -->
+                <div id="idCard"
+                    class="hidden glass-card p-6 border-l-8 border-l-indigo-600 flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center text-white text-xl font-black print-black-text">
+                            <span id="nameInitial">S</span>
+                        </div>
+                        <div>
+                            <h3 id="displayIdName" class="text-xl md:text-2xl font-black text-slate-800 leading-none">
+                                Siswa</h3>
+                            <p id="displayIdClass" class="text-sm font-bold text-slate-400 mt-1">Kelas -</p>
+                        </div>
+                    </div>
+                    <div
+                        class="hidden md:block no-print p-4 bg-indigo-50 rounded-2xl font-black text-indigo-600 uppercase text-[10px] tracking-[0.3em]">
+                        DATABASE AKTIF</div>
+                </div>
+
+                <div class="glass-card shadow-xl shadow-slate-100 overflow-hidden">
+                    <div class="overflow-x-auto custom-scroll">
+                        <table class="w-full text-left border-collapse min-w-[900px]">
+                            <thead>
+                                <tr class="bg-slate-50/50">
+                                    <th
+                                        class="px-4 md:px-8 py-4 md:py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest print-black-text">
+                                        Mata Pelajaran</th>
+                                    <th
+                                        class="px-2 py-4 md:py-6 text-[10px] font-black text-slate-400 text-center print-black-text">
+                                        EX</th>
+                                    <th
+                                        class="px-2 py-4 md:py-6 text-[10px] font-black text-slate-400 text-center print-black-text">
+                                        HW</th>
+                                    <th
+                                        class="px-2 py-4 md:py-6 text-[10px] font-black text-slate-400 text-center print-black-text">
+                                        DT1</th>
+                                    <th
+                                        class="px-2 py-4 md:py-6 text-[10px] font-black text-slate-400 text-center print-black-text">
+                                        DT2</th>
+                                    <th
+                                        class="px-2 py-4 md:py-6 text-[10px] font-black text-slate-400 text-center print-black-text">
+                                        PT</th>
+                                    <th
+                                        class="px-2 py-4 md:py-6 text-[10px] font-black text-slate-400 text-center print-black-text">
+                                        PROJ</th>
+                                    <th
+                                        class="px-2 py-4 md:py-6 text-[10px] font-black text-slate-400 text-center text-indigo-600 print-black-text">
+                                        FIN</th>
+                                    <th
+                                        class="px-4 md:px-8 py-4 md:py-6 text-[10px] font-black text-indigo-600 text-center tracking-widest bg-indigo-50/30 print-black-text">
+                                        Rerata</th>
+                                    <th
+                                        class="px-4 md:px-8 py-4 md:py-6 text-[10px] font-black text-slate-400 text-center no-print">
+                                        Opsi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportContainer" class="divide-y divide-slate-50"></tbody>
+                        </table>
+                    </div>
+                    <div id="noData" class="py-12 md:py-20 text-center">
+                        <div class="text-4xl md:text-6xl mb-4">📭</div>
+                        <h3 class="text-lg md:text-xl font-black text-slate-800">Lembar Nilai Kosong</h3>
+                        <p class="text-sm md:text-base text-slate-400 font-medium">Isi Nama, Kelas, dan Mapel untuk
+                            memulai!</p>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 md:p-10 bg-slate-900 text-white relative overflow-hidden print-black-text">
+                    <div
+                        class="absolute top-0 right-0 w-64 h-64 bg-indigo-600 rounded-full blur-[100px] opacity-20 translate-x-1/2 -translate-y-1/2 no-print">
+                    </div>
+                    <div class="relative z-10">
+                        <h3
+                            class="text-xs md:text-sm font-black text-indigo-400 uppercase tracking-[0.3em] mb-6 md:mb-8 flex items-center gap-4 print-black-text">
+                            <span class="w-8 h-1 bg-indigo-500 rounded-full no-print"></span>
+                            Ringkasan Performa Tahunan
+                        </h3>
+                        <div id="annualSummary" class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
+                            <!-- Filled by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast"
+        class="fixed top-8 right-8 bg-slate-900 text-white px-6 py-4 md:px-8 md:py-5 rounded-3xl shadow-2xl opacity-0 transition-all duration-500 pointer-events-none z-50 transform translate-x-10 flex items-center gap-4 no-print">
+        <div id="toastIcon"
+            class="w-8 h-8 md:w-10 md:h-10 bg-indigo-600 rounded-xl flex items-center justify-center font-black text-sm md:text-base">
+            !</div>
+        <p id="toastMsg" class="font-black text-xs md:text-sm tracking-tight"></p>
+    </div>
+
+    <script>
+        let currentSemester = 1;
+        let db = {
+            student: { name: "", fullGrade: "" },
+            semester1: [],
+            semester2: []
+        };
+
+        // DATABASE NAMA SISWA PER KELAS
+        const classRosters = {
+            "Kelas 1A": [
+                "Anathapindika Naulie", "Aurelius James Chandra", "Claire Gracia Hartono", "Emmanuel Susanto",
+                "Evelyn Athalia", "Gilia Calista Queennera Surbakti", "Kaelyn Joyce Ang", "Kenzie Fernando Ang",
+                "Nicholas Dharmawan", "Putra Deo Marpaung", "Raina Qalesya", "Richard Phillips",
+                "Shahbaz Mayesha El Latief", "Shane Christiano", "Tiffany Laksita Athawidya", "Vadaline Anherson"
+            ],
+            "Kelas 1B": [
+                "Aldrich Darrance Jackson", "Caroline Benetta Christianto", "Edric Lucson Hartanto", "Eonness Mavellio Sonlim",
+                "Gwen Marchellla Sung", "Jaden Elvyer Sitorus", "Jefferson Aldrich Yaputra", "Leon Saverio",
+                "Nadine Jovanka Huang", "Queency Felicia Gautama", "Raguel Ryuga Rahadian", "Reagan Ong",
+                "Rex Vijjadhara Putra", "Sofia Noelle Yanuar", "Valerie Ellea Wijaya", "Zylclaire Queenzy Purnama"
+            ],
+            "Kelas 2A": [
+                "Axel Steve Winston", "Celine Joaquine Lim", "Chelsea Oktaviana", "Darrel Joey Purnama",
+                "Diarra Emma Kimberlie", "Frederick Aaron Chandra", "Giovino Ashraf Pratama Hasibuan", "Gita Alka Lie",
+                "Gracelynn Eurecca Kianjaya", "Jaeden Valentino Cheung", "Jesslyn Alviani Lynski", "Jourdan Mckenzie Priyanto",
+                "Leonathan Kendrick Ferbiansah", "Nata Talia Hariyanto", "Olivia Clarissa Selomitha Hutagaol", "Rachellia Humaira Bilqis",
+                "Reveline Melodie Huang", "Shane Nicholas Jackman", "Violyne Alexa Gunawan"
+            ],
+            "Kelas 2B": [
+                "Andika Ramadhan Shakti", "Brielle Sereuli Yuhanes", "Chelsea Cen", "Clarice Joanne Sjarif",
+                "Clarista Astrella Chandra", "Darren Immanuel Hanzo", "Earlene Claire Aurelie Efendy", "Emma Levine Rusli",
+                "Felicia Francesca Astaman", "Gavin Arfan Alhusayn", "Jesslyn Lim", "Jonathan Lau",
+                "Kayyan Malik Alriyan Maksum", "Kenzou Edrian", "Leonidas Galileo Spartan Tutu", "Louis Davine",
+                "Manuella Ionna Gunawan", "Priyanka Sali Ang"
+            ],
+            "Kelas 2C": [
+                "Alexandre Dominic Salvatore Aditya", "Benedictus Raylen Soetomo", "Carlos Kenichi Beiliant", "Darian Evano Danadyaksa",
+                "Flint Handersen", "Jeconia Cattleya Janeetra", "Jill Liona Wenzel", "Jovan Aaron Dhirendra",
+                "Kay Aurelie Wu", "Keisha Sherlim", "Kenrich Felix Zhang", "Kenzie Azka Mauza",
+                "Kenzo Raiden Capri", "Lawrence Virsya Then", "Livia Callista Lay", "Olivia Velove Yu",
+                "Syahida Dilliasti Qinthara", "Yonna Almahyra Qirani"
+            ],
+            "Kelas 3A": [
+                "Alexander Leonard", "Amberlly Enchantelyn Song", "Andrew Gevariel Barlian", "Calisto Vilion Natalo",
+                "Cheryl Stephanie Tan", "Clara Dominique Sutanto", "Elaine Laiman", "Gabriel Evander",
+                "Gizelle Eurecca Kianjaya", "James Christian Han", "Joel Salvatore Tan", "Jonathan Alvaro Yoso",
+                "Kelyn Olivia Hamzah", "Kenneth Adley Sugiarto", "Ksatria Noto Bagaskoro", "Leroy Hartanto Migo",
+                "Lioe Angelina Purnama", "Louis Juvander", "Monica Arsa Maheswari", "Quincy Kimberly Charlim",
+                "Raymond Owen Yaputra", "Sean Jonathan", "Shienna Bellvania Susanto", "Valencia Geraldine",
+                "Xezia Naomi Al-Qiotiya"
+            ],
+            "Kelas 3B": [
+                "Allinson Emmerich Setiawan", "Arweinvy Hon Rie", "Brian Boentara", "Cathrina Grace Gunawan",
+                "Davin Ananda Saputra", "Elaine Aurora Leticia", "Ganesa Tama Sijoko", "Gwen Ashley Talaar",
+                "Hans Prima Siagian", "Hanson Nicholas Thio", "Isabel Amanda Lois Haryanto", "Ivonnie Enzo Tandela",
+                "Jaden Marcelino Tjhia", "Justin Cavell Cong", "Kennard Hadi Kristanto", "Kezia Graziella Liezl",
+                "Louis Jason Gautama", "Michaelia Kwok", "Owen Darrell Rao", "Queen Kimberly Heriyanto",
+                "Richard Suwandi", "Sevine Hewitt", "Tristan Aurelio", "Vincenzo Denzel Rusli",
+                "Viola Afsheen Putri Hasibuan"
+            ],
+            "Kelas 4A": [
+                "Alexander Mason", "Bryan William Lee", "Charissa Christella Purba", "Claire Alexandra Wong",
+                "Clarissa Alicia Djan", "Dawson Zach Daniel", "Destinie Reinhardt", "Edward Rusli",
+                "Gallen Yuwen Lie", "Geonathan Gabrielo", "Janaka Ksatria Anandaru", "Joelle Ashlyn Ferbiansah",
+                "Kaylee Nathania Martinus", "Raylene Allen Wu", "Rebecca Madeilene Huang", "Richie Alvaro Riviano",
+                "Veanne Anherson"
+            ],
+            "Kelas 4B": [
+                "Aldevaro Natan Susanto", "Benaya Joseph Setiabudi", "Christabel Adrianna", "Edward Wijaya",
+                "Emily Anjela", "Galen Kane Djojorahardjo", "Harfico Varlie", "Kayla Putri Azzahra",
+                "Kimberly Grace Ang", "Louis Alexander", "Lovelyn Thalia Tjandra", "Morgan Patrick Peng",
+                "Natasha Hariyanto", "Nicole Dominique Lim", "Raline Aprilia Andara", "Shaqueena Jeslyn Sanjaya",
+                "Vanessa Angeline Ho"
+            ],
+            "Kelas 4C": [
+                "Andrew Christian", "Brayden Rafael Salim", "Christalyn Adrianna", "Clairyne Anggana Delicia",
+                "Clara Nathania Hendarto", "Frank Philip Sumanto", "Gauri Otilla Wijaya", "Kaycee Chloe Christie",
+                "Keiko Annabel Aileen Kurniawan", "Khema Metta Chen", "Lewis Xavier Lee", "Liko Jourell",
+                "Lionel De Joseph", "Nathan James Huang", "Nicholas Justin Artha Yang", "Stevia Alliena Sanusi",
+                "Zylgwen Queenzy Purnama"
+            ],
+            "Kelas 5A": [
+                "Alvaro Gavriel Yunus", "Callysta Aurelia Djan", "Cheryl Bellvania Christianto", "Christopher Nathaniel Handoko",
+                "Dylan Vincentius Lie", "Ezra", "Felisca Meyuki", "Jaidon Saverio Winata",
+                "Jesslyn Luvenia", "Keenan Alexander", "Kelvin Wilsen", "Kesya Gabriella Naibaho",
+                "Kyoji Nathan Erferio", "Mikael Kevin Setyadi", "Patricya Stephanie Tan", "Valencia Gozali",
+                "Vania Evarista Lau"
+            ],
+            "Kelas 5B": [
+                "Audrey Fidelya Halim", "Benjamin Evans Gabriel Haryanto", "Beverly Edgar H.", "Brandon Kenzo",
+                "Darren Rasha Chen", "Ellyn Nathanie Halim", "Jason Lau", "Jeremy Maxwell Wijaya",
+                "Jeslyn Ottila Wijaya", "Jocelyn Nathania Rizky", "Liauw Kevin Liezl", "Lioe Matthew Purnama",
+                "Reygan Hartanto Migo", "Sheila Quinn Canaka", "Shine Joshua Tjoa", "Vanessa Angelica Chen",
+                "Violyn Joansen"
+            ],
+            "Kelas 5C": [
+                "Alhafidzi Ziqri Fadilah", "Cecilia Cen", "Denzel Ferrison", "Dexter Lorenzo",
+                "Flonesa Bestavia", "Gavriel Ignasius Hon", "Gillian Reveline Chang", "Gween Virviolyate",
+                "Jansen Castiel Zhou", "Katherine Liorra Henryva", "Kenzie Huanzelo Tan", "Lovellya Davina",
+                "Melbourne Yehezkiel Buntoro", "Michael Louis Ethan Bongso", "Samuel Lionel Susanto",
+                "Tasya Valencia", "Visakha Dhammarati Emilie"
+            ],
+            "Kelas 6A": [
+                "Cliona Ang", "Edmund Gracio Wirjo", "Erica Aurie", "Evan Marcelino Chandra",
+                "Flynn Peter Sumanto", "Hanna Kaidence Subrata", "Harfon Argalie", "Jason Ariyaputta Ferliztan",
+                "Jesslyn Aurelia Hamsidi", "Jolin Vanessa Wen", "Karyn Terrera Satriadhi", "Keiko Kholis",
+                "Kerenhapukh Magdalena", "Kernando Edrian", "Muhammad Dwi Andra Shakti", "Nathan Hutomo",
+                "Paramita Sirani Ang", "Pauline Joice Widjaja", "Raya Cahaya Putra Canaka", "Violin Widjaja"
+            ],
+            "Kelas 6B": [
+                "Aurelia Devianjani", "Celine Alena Bellvania", "Cyndi Wijaya", "Dezlyne Tjhin",
+                "Gavriella Mulia Sitorus", "Gerald Gracio Gunawan", "Hana Patricia Lauw", "Hans Dexter Hartono",
+                "Javada Bima Anandaru", "Jayden Osmond", "Jovan Khojaya", "Losang Chimey Drolma Andy",
+                "Louis Aldian Yonathan", "Lucian Cedric Tjen", "Madeline Mellow Andrea", "Matthew Anggara",
+                "Morencia Gabriell Nurit", "Theofanus Tobias Supangat", "Valent Valerio Varich", "Wita Manohara"
+            ],
+            "Kelas 6C": [
+                "Alyzia Joanne Mawuntu", "Charlene Annabelle Jawruiz", "Evander Tristan Lee", "Gabriel Christoff Angelo",
+                "Gwenneth Bently Angela", "Irvando Titan", "Javier Jirou", "Jivin Wellington Priyanto",
+                "Jolin Khojaya", "Josephine", "Karenina Alexis Zhong", "Kenji Alvero",
+                "Kenneth Matthew", "Keynen Mikael Salim", "Kimberly Anabelyn Song", "Kimyra Aleana Maksum",
+                "Li Ming Xin", "Michael Davin Sjarif", "Vennisha Octavie", "Wilbert Bryan"
+            ],
+            "Kelas 7A": [
+                "Aldrich Geraldo",
+                "Axel Huandro Tan",
+                "Benedict Edgar Hoo",
+                "Callysta Athalia Michelia Hutagaol",
+                "Cheryl Evangeline Kurniawan",
+                "Christabella Purba",
+                "Deon Boentara",
+                "Fidelia Nadine",
+                "Jlovelyn Virvelynte",
+                "Johnji Natthan Erferio",
+                "Jose Nathanael",
+                "Karen Patricia Arlinda Hidajat",
+                "Karuna Santi Dewi",
+                "Khesar Ezra Ajjuna Yoshe",
+                "Teressa Novanda",
+                "Tiffany Larrysa Tjhoei",
+                "Vincanary Quinn Chryscientha",
+                "William Tusen"
+            ],
+            "Kelas 7B": [
+                "Aldrich Tanly Suharna",
+                "Alexander Gilbert",
+                "Armelle Caitlyn Lim",
+                "Christian Daren",
+                "Edward Sugiarto",
+                "Evagelina Athina Vlachos",
+                "Felicia Keiko Wijaya",
+                "Felysse Marvella Charlene",
+                "Frederick Chandrawangsa",
+                "Gillianne Caren Wijaya",
+                "Jescelyn Ofeliatan",
+                "Jovita Elvira Dwi Putri",
+                "Kevin Saverio Zylywin Tho",
+                "Muhammad Alif Mursalim Shakti",
+                "Nathaniel Christian Halim",
+                "Patricia Bestalia",
+                "Richardo Chuma Hartanto",
+                "Stefanie Adelia",
+                "Velline Bellvania"
+            ],
+            "Kelas 8A": [
+                "Audy Jodes Wei",
+                "Catherine Abigail Liman",
+                "Charice Darielle Gouw",
+                "Charlene Goldivia",
+                "Claudia Simon",
+                "Darren Nathanael margo",
+                "Dethan Dhammata",
+                "Gizelle Zanneti Lie",
+                "Gytha Richelle Wong",
+                "Jason Rafael Gunawan",
+                "Javelinne Pramana",
+                "Kelly Madeline Utomo",
+                "Leon Eduardo Kurniawan",
+                "Mahanaim Obed Kurniawan",
+                "Nadine Evangelina Putri",
+                "Nicholas Jayden Hertono",
+                "Pytalokha Surya Lestari",
+                "Reinhart Jeep",
+                "Ryu Cassidy Huang",
+                "Yosua Van Nistelrooy"
+            ],
+            "Kelas 8B": [
+                "Calysta Suwandi",
+                "Chintya Febriani Kho",
+                "Christian David",
+                "Frisca Hendraman",
+                "Gavrill Bently Angelo",
+                "Grace Blessing Saputra",
+                "Jayden Nicholas Chiandra",
+                "Joanne Daniella Wen",
+                "Kenzie Wu",
+                "Kirana Manggala wijaya",
+                "Leonard Hadi Kurniawan",
+                "Naufal Faheema Afroza",
+                "Ravella Kusuma",
+                "Ronald Reagen Tjhoei",
+                "Sandra Clarita",
+                "Trivier Nathan Wibisono",
+                "Valencia Daphne Christabelle",
+                "Verinka Cellomita",
+                "Victor Ong",
+                "Winson Jhonaszen",
+                "Zeline Nahtania"
+            ],
+            "Kelas 8C": [
+                "Beatrix Zenita Joyceline Lim",
+                "Callista Geneveva Octavianus",
+                "Chanelle Charlotte Wong",
+                "Clara Agatha Wijaya",
+                "Clarence Abigail Dika",
+                "Fellicia Shinjuemi Tampi",
+                "Florencia Jerica Handoko",
+                "Gerald Trouw Joseph",
+                "Hayben Endraco Rafferty",
+                "Jason Maverick Liauw",
+                "Jeremy Nathanael Benjamin",
+                "Jillian Kurniawan Sukolo Budiman",
+                "Luis Saverio",
+                "Maureen Everlyn Sanjaya",
+                "Natalie Sukhita Putri",
+                "Richard Yostiandi",
+                "Richelle Yaputra",
+                "Terry Yang",
+                "Tristan Gerald",
+                "William Gabrielo"
+            ],
+            "Kelas 9A": [
+                "Andrew Taslim", "Caitlyn Florencia Winata", "Cleon Sora Djojorahardjo", "Evan Setiawan",
+                "Evelyn Annabel Christiana", "Gary Carlo Azpan", "Gisela Natabell", "Jason Darius",
+                "Javier Kusuma", "Jesslyn Daniella Zylywin Tho", "Joylyn Joansen", "Keenan Ryu Martinus",
+                "Kelvin Wijaya", "Kezia Azkha Fadilah", "Kristaline Deva Yudianto", "Maureen Eleora Renata",
+                "Maximillian Ken Kautsar", "Michelle Angelica Tan", "Richie Leonardo Cendana",
+                "Steven Christian Wijaya", "Vivilia Siri Putri", "Yosafat Godwin Butar Butar"
+            ],
+            "Kelas 9B": [
+                "Alexander Adave Suleman", "Callysta Lie", "Christian Orlando Chiang", "Claire Davina Wirdjo",
+                "Cleine Angelo", "Finley Suwito", "Jenarra Cu", "Jessica Claudia Hidayat",
+                "Jovanka Enzo Tandela", "Kenzie Lionel", "Kevin Edrian", "Kevin Hewitt",
+                "Khyanno Benny Wijaya", "Marsya Alexandra Chaerul Nasution", "Marvel Alexander Boen",
+                "Miguel Sudjana", "Mikaela Sabrina Ruffy", "Nadine Juanita Hermawan", "Noelle Simon",
+                "Odilia Devina Aretha Addovie Putra", "Tjandra Delvino Bryan", "Tristan Reynard Wibisono"
+            ],
+            "Kelas 9C": [
+                "Adeline Margareta", "Carlenvia Jesslyn", "Carney Briliant", "Christ Benedict Arends",
+                "Felice Shani", "Gibran Arsa Airlangga", "Josenova Elvira Putri", "Keysha Lorraincia Henryva",
+                "Kwee Eugenia Carenza Dharma Husada", "Kyra Conary Wang", "Leonita", "Louis Jefferson Angellion",
+                "Max Gerald", "Mikhael Dominic", "Muhammad Athalah Ramadhan",
+                "Nathanael Kurniawan Sukolo Budiman", "Peter Christian", "Putu Deva Vania Winata",
+                "Vickylyn Gomez", "Vixkent Dirana Hadinata", "Wilbert Benardi"
+            ],
+            "Kelas 10A": [
+                "Andrea Halim", "Angelara Metta Putri", "Axel Geovanno Kurniawan", "Felicia Queenie Utomo",
+                "Gerin Ouw", "Jocelyn Patricia", "Joe Eduardo Talaar", "Joshua Christo Linarta",
+                "Kevin Jonathan Hidajat", "Mansion Jodes Wei", "Qyorine Arynta Thio", "Vincent Lie",
+                "Vincent Yostiandi", "Yessy Aurelia Sherlim"
+            ],
+            "Kelas 10B": [
+                "Cleon Aristhanos Wong", "Eleonora Sophie Widjaja", "Filbert Medwin Sachio",
+                "Giovanne Anavaci Delaferise", "Giovannus Filbert Kurniawan", "Joveina Jan King",
+                "Keyzano Aprillio Putra S", "Kimberly Abiel Josefin", "Nikeisha Anindya", "Samuel Christian",
+                "Vedrick Tenggara", "Victtaniya Quinn Chryscientha", "Vincent Dirana Hadinata", "Wesley Evander"
+            ],
+            "Kelas 11A": [
+                "Audrey Fiorenza", "Charlie Mulya Putra", "Christopher Filbert Kurniawan", "Daniel Darius",
+                "Darrien Valens Lie", "Evelina Metta Putri", "Gavin Prasada Utomo", "Joshua Rafael Gunawan",
+                "Jovan Matthew Adderson", "Juan Gilbert Hidajat", "Rachel Allen Wu", "Sugata Joeng",
+                "Tjandra Xavier Wilson", "Venetta Gozali", "Vittorichie Quinn Chrysantha", "Fayyaz Arsalan"
+            ],
+            "Kelas 11B": [
+                "Allen Claudius Firmansyah", "Bryan Shane Kenaz", "Cantika Ramadani", "Derrick Ng",
+                "Francine Vallerie", "Giselle Louisa Tanary", "Grace Abigail Bun", "Jocelyn Chanelly",
+                "Keisha Aurielle", "Matthew Joey Nathan", "Mikayla Samantha Subrata", "Naomi Miracle Christia",
+                "Nelson Alvian Chen", "Nicholas Nathanael", "Richie Federico", "Yenni Valencia"
+            ],
+            "Kelas 11C": [
+                "Aileen Pheeby Angelica", "Ariel Sidney Buntoro", "Aurelia Christy", "Carissa Elvina",
+                "Cecilia Renata Halim", "Clara Metta Saputra", "Devin Hamsidi", "Fransisca Wijaya Suhalim",
+                "Jolynn Jolie Johannes", "Joshua Lim", "Lovanri Gwenaelle Deborasya Sitorus",
+                "Lucky Aditya Mukti", "Naomi Angeline", "Quinna Oktaviana", "Ryo Viriya Irawan",
+                "Samuel Gunawan", "Steven Jonarthan Gui"
+            ],
+            "Kelas 12A": [
+                "Brian Yang", "Chalmers Rembrant Dane Zakaria", "Cheryl Wu", "Edward Taslim",
+                "Farren Dhammika", "Felix Fidelio Huang", "Jessica Weinata", "Jessline", "Joseph Jan King",
+                "Kezia Frederica Handoko", "Metta Jovia Liu", "Nathanael Gracio", "Valent Tenggara",
+                "Verlyn Joansen Tjoa", "Vitta Nandiya Putri"
+            ],
+            "Kelas 12B": [
+                "Alicia Estella", "Audrey Cuo", "Chrystella Nathania", "Claresta Putri Kianta",
+                "Felice Natali Irawan", "Ferlin Angelian Yosua", "Flara Arthasya Yap",
+                "Franzeska Shilo Annabel", "Healery Pearl Charlotte Daniel", "Jeniffer Pramana",
+                "Jesslyn Aurelia Tandanny", "Katlyn Abiguel Ratumbuysang", "Livina Jodes Wei",
+                "Marvella Gracecia Sanjaya", "Marvin Johannes", "Meysia", "Nelson Brithpite",
+                "Ouw Romeo", "Pauline Valencia Tjoa", "Rachel Alexa Lee", "Richelle Joanne Handoyo",
+                "Shella Shakhaira", "Vallerie Gavriella Atmadjaja"
+            ]
+        };
+
+        window.onload = () => {
+            initGradeOptions();
+            const saved = localStorage.getItem('rapor_pro_v3_db');
+            if (saved) {
+                db = JSON.parse(saved);
+                document.getElementById('studentName').value = db.student.name || "";
+                document.getElementById('fullGrade').value = db.student.fullGrade || "";
+                // Trigger roster load if class is already selected
+                handleClassChange(false);
+                updateIdentity(false);
+            }
+            setupNavigation();
+            render();
+        };
+
+        // Initialize grade options
+        function initGradeOptions() {
+            const select = document.getElementById('fullGrade');
+            // Grade IDs that have A, B, and C
+            const abcGrades = [2, 4, 5, 6, 7, 8, 9, 11];
+            // Grade IDs that only have A and B
+            const abGrades = [1, 3, 10, 12];
+
+            for (let i = 1; i <= 12; i++) {
+                let subClasses;
+                if (i === 3) {
+                    // Ensure only A and B for grade 3 per request
+                    subClasses = ['A', 'B'];
+                } else if (i === 1) {
+                    // Ensure only A and B for grade 1 per prompt data
+                    subClasses = ['A', 'B'];
+                } else if (abcGrades.includes(i)) {
+                    subClasses = ['A', 'B', 'C'];
+                } else {
+                    subClasses = ['A', 'B'];
+                }
+
+                subClasses.forEach(sub => {
+                    const opt = document.createElement('option');
+                    opt.value = `Kelas ${i}${sub}`;
+                    opt.textContent = `Kelas ${i}${sub}`;
+                    select.appendChild(opt);
+                });
+            }
+        }
+
+        // FUNGSI BARU: Mengatur daftar nama berdasarkan kelas
+        function handleClassChange(save = true) {
+            const grade = document.getElementById('fullGrade').value;
+            const dataList = document.getElementById('studentOptions');
+            const nameInput = document.getElementById('studentName');
+
+            // Kosongkan opsi sebelumnya
+            dataList.innerHTML = "";
+
+            if (classRosters[grade]) {
+                classRosters[grade].forEach(name => {
+                    const option = document.createElement('option');
+                    option.value = name;
+                    dataList.appendChild(option);
+                });
+                // Optional: Beri visual cue bahwa data tersedia
+                nameInput.placeholder = "Pilih nama dari daftar...";
+            } else {
+                nameInput.placeholder = "Nama Lengkap";
+            }
+
+            // Panggil fungsi update identitas asli
+            updateIdentity(save);
+        }
+
+        function updateIdentity(save = true) {
+            const name = document.getElementById('studentName').value;
+            const fullGrade = document.getElementById('fullGrade').value;
+
+            db.student.name = name;
+            db.student.fullGrade = fullGrade;
+
+            document.getElementById('displayIdName').innerText = name || "Siswa";
+            document.getElementById('displayIdClass').innerText = fullGrade || "Kelas -";
+            document.getElementById('nameInitial').innerText = name ? name.charAt(0).toUpperCase() : "S";
+
+            document.getElementById('idCard').classList.toggle('hidden', !name && !fullGrade);
+
+            if (save) saveToDisk();
+        }
+
+        function setupNavigation() {
+            const inputs = Array.from(document.querySelectorAll('.input-nav-target'));
+            inputs.forEach((input, index) => {
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        if (input.tagName === 'SELECT' || input.id === 'studentName') return;
+                        e.preventDefault();
+                        let nextIndex = index + 1;
+                        while (nextIndex < inputs.length) {
+                            if (!inputs[nextIndex].disabled) {
+                                inputs[nextIndex].focus();
+                                return;
+                            }
+                            nextIndex++;
+                        }
+                        if (index >= 4) saveEntry();
+                    }
+                });
+            });
+        }
+
+        function saveToDisk() {
+            localStorage.setItem('rapor_pro_v3_db', JSON.stringify(db));
+        }
+
+        function switchSemester(sem) {
+            currentSemester = sem;
+            document.getElementById('btnSem1').className = `neo-button flex-1 md:flex-none px-6 py-3 md:px-8 md:py-4 rounded-xl md:rounded-2xl font-black text-xs md:text-sm transition-all ${sem === 1 ? 'tab-active' : 'text-slate-400'}`;
+            document.getElementById('btnSem2').className = `neo-button flex-1 md:flex-none px-6 py-3 md:px-8 md:py-4 rounded-xl md:rounded-2xl font-black text-xs md:text-sm transition-all ${sem === 2 ? 'tab-active' : 'text-slate-400'}`;
+            document.getElementById('currentSemBadge').innerText = `Semester ${sem}`;
+            render();
+        }
+
+        function toggleField(fieldId, disabled) {
+            const el = document.getElementById(fieldId);
+            if (disabled) {
+                el.value = 0;
+                el.disabled = true;
+                el.classList.add('opacity-30');
+            } else {
+                el.disabled = false;
+                el.classList.remove('opacity-30');
+            }
+        }
+
+        function saveEntry() {
+            const id = document.getElementById('editId').value;
+            const subject = document.getElementById('subjectName').value.trim();
+
+            if (!subject) {
+                document.getElementById('subjectName').focus();
+                return showToast("Isi nama mapel dulu!", "❌");
+            }
+
+            const noPT = document.getElementById('noPT').checked;
+            const noDT1 = document.getElementById('noDT1').checked;
+            const noDT2 = document.getElementById('noDT2').checked;
+            const noFinal = document.getElementById('noFinal').checked;
+
+            const fields = ['valEX', 'valHW', 'valDT1', 'valDT2', 'valPT', 'valPJ', 'valFinal'];
+            const vals = {};
+            fields.forEach(f => {
+                let val = parseFloat(document.getElementById(f).value) || 0;
+                vals[f] = Math.min(100, val);
+            });
+
+            let sum = vals.valEX + vals.valHW + vals.valPJ;
+            let divisor = 3;
+
+            if (!noDT1) { sum += vals.valDT1; divisor += 1; }
+            if (!noDT2) { sum += vals.valDT2; divisor += 1; }
+            if (!noPT) { sum += vals.valPT; divisor += 1; }
+            if (!noFinal) { sum += vals.valFinal; divisor += 1; }
+
+            const avg = parseFloat((sum / divisor).toFixed(1));
+
+            const entry = {
+                id: id ? parseFloat(id) : Date.now(),
+                name: subject,
+                ...vals,
+                noPT, noDT1, noDT2, noFinal,
+                average: avg
+            };
+
+            const target = currentSemester === 1 ? db.semester1 : db.semester2;
+            if (id) {
+                const idx = target.findIndex(i => i.id == id);
+                if (idx !== -1) target[idx] = entry;
+            } else {
+                target.push(entry);
+            }
+
+            saveToDisk();
+            cancelEdit();
+            render();
+            showToast("Nilai berhasil disimpan!", "🔥");
+            document.getElementById('subjectName').focus();
+        }
+
+        function cancelEdit() {
+            const ids = ['editId', 'subjectName', 'valEX', 'valHW', 'valDT1', 'valDT2', 'valPT', 'valPJ', 'valFinal'];
+            ids.forEach(i => document.getElementById(i).value = "");
+
+            ['noPT', 'noDT1', 'noDT2', 'noFinal'].forEach(i => document.getElementById(i).checked = false);
+            ['valPT', 'valDT1', 'valDT2', 'valFinal'].forEach(i => toggleField(i, false));
+
+            document.getElementById('btnSubmit').innerText = "SIMPAN NILAI (ENTER)";
+            document.getElementById('btnCancel').classList.add('hidden');
+        }
+
+        function editEntry(id) {
+            const target = currentSemester === 1 ? db.semester1 : db.semester2;
+            const item = target.find(i => i.id == id);
+            if (!item) return;
+
+            document.getElementById('editId').value = item.id;
+            document.getElementById('subjectName').value = item.name;
+            document.getElementById('valEX').value = item.valEX;
+            document.getElementById('valHW').value = item.valHW;
+            document.getElementById('valDT1').value = item.valDT1;
+            document.getElementById('valDT2').value = item.valDT2;
+            document.getElementById('valPT').value = item.valPT;
+            document.getElementById('valPJ').value = item.valPJ;
+            document.getElementById('valFinal').value = item.valFinal;
+
+            document.getElementById('noPT').checked = item.noPT || false;
+            document.getElementById('noDT1').checked = item.noDT1 || false;
+            document.getElementById('noDT2').checked = item.noDT2 || false;
+            document.getElementById('noFinal').checked = item.noFinal || false;
+
+            toggleField('valPT', item.noPT);
+            toggleField('valDT1', item.noDT1);
+            toggleField('valDT2', item.noDT2);
+            toggleField('valFinal', item.noFinal);
+
+            document.getElementById('btnSubmit').innerText = "UPDATE NILAI (ENTER)";
+            document.getElementById('btnCancel').classList.remove('hidden');
+            document.getElementById('subjectName').focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function removeEntry(id) {
+            if (!confirm("Hapus nilai ini?")) return;
+            if (currentSemester === 1) db.semester1 = db.semester1.filter(i => i.id !== id);
+            else db.semester2 = db.semester2.filter(i => i.id !== id);
+            saveToDisk();
+            render();
+        }
+
+        function exportToExcel() {
+            try {
+                if (typeof XLSX === 'undefined') return showToast("Library Excel error!", "⚠️");
+                if (db.semester1.length === 0 && db.semester2.length === 0) return showToast("Data kosong!", "❌");
+
+                const workbook = XLSX.utils.book_new();
+                const studentName = db.student.name || "N/A";
+                const studentClass = db.student.fullGrade || "Kelas -";
+
+                const prepareSheet = (data, title) => {
+                    const infoRows = [
+                        ["LAPORAN NILAI SISWA - " + title.toUpperCase()],
+                        [""],
+                        ["Nama Siswa:", studentName],
+                        ["Kelas:", studentClass],
+                        [""],
+                        ["NO", "MATA PELAJARAN", "EX", "HW", "DT1", "DT2", "PT", "PROJECT", "FINAL", "RATA-RATA"]
+                    ];
+
+                    data.forEach((item, idx) => {
+                        infoRows.push([
+                            idx + 1,
+                            item.name,
+                            item.valEX,
+                            item.valHW,
+                            item.noDT1 ? "-" : item.valDT1,
+                            item.noDT2 ? "-" : item.valDT2,
+                            item.noPT ? "-" : item.valPT,
+                            item.valPJ,
+                            item.noFinal ? "-" : item.valFinal,
+                            item.average
+                        ]);
+                    });
+
+                    if (data.length > 0) {
+                        const total = data.reduce((acc, curr) => acc + curr.average, 0);
+                        infoRows.push([""]);
+                        infoRows.push(["", "RATA-RATA KESELURUHAN", "", "", "", "", "", "", "", (total / data.length).toFixed(2)]);
+                    }
+
+                    const ws = XLSX.utils.aoa_to_sheet(infoRows);
+                    ws['!cols'] = [{ wch: 5 }, { wch: 30 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 10 }, { wch: 8 }, { wch: 12 }];
+                    return ws;
+                };
+
+                if (db.semester1.length > 0) XLSX.utils.book_append_sheet(workbook, prepareSheet(db.semester1, "Semester 1"), "Semester 1");
+                if (db.semester2.length > 0) XLSX.utils.book_append_sheet(workbook, prepareSheet(db.semester2, "Semester 2"), "Semester 2");
+
+                XLSX.writeFile(workbook, `Rapor_${studentName.replace(/ /g, '_')}_${studentClass.replace(/ /g, '_')}.xlsx`);
+                showToast("Berhasil ekspor Excel!", "📊");
+            } catch (err) {
+                showToast("Gagal ekspor!", "❌");
+            }
+        }
+
+        // --- New Functions to Complete the App ---
+
+        function showToast(msg, icon) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            document.getElementById('toastIcon').innerText = icon;
+
+            toast.classList.remove('opacity-0', 'translate-x-10');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-x-10');
+            }, 3000);
+        }
+
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "backup_rapor.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+            showToast("Backup JSON diunduh!", "💾");
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const loaded = JSON.parse(e.target.result);
+                    // Basic validation
+                    if (loaded.semester1 && loaded.semester2 && loaded.student) {
+                        db = loaded;
+                        saveToDisk();
+                        document.getElementById('studentName').value = db.student.name || "";
+                        document.getElementById('fullGrade').value = db.student.fullGrade || "";
+                        updateIdentity(false);
+                        render();
+                        showToast("Data berhasil dipulihkan!", "♻️");
+                    } else {
+                        showToast("Format file salah!", "⚠️");
+                    }
+                } catch (err) {
+                    showToast("Gagal membaca file!", "❌");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = ''; // reset input
+        }
+
+        function render() {
+            const container = document.getElementById('reportContainer');
+            const data = currentSemester === 1 ? db.semester1 : db.semester2;
+            container.innerHTML = "";
+            document.getElementById('noData').classList.toggle('hidden', data.length > 0);
+
+            let totalAvg = 0;
+            data.forEach((item) => {
+                totalAvg += item.average;
+
+                // Color coding for average
+                let avgColor = "text-indigo-600 bg-indigo-50/50";
+                if (item.average < 75) avgColor = "text-rose-600 bg-rose-50/50";
+                else if (item.average > 90) avgColor = "text-emerald-600 bg-emerald-50/50";
+
+                const row = `
+                    <tr class="group hover:bg-slate-50 transition-all fade-in">
+                        <td class="px-4 md:px-8 py-4 md:py-5 font-bold text-slate-800 text-xs md:text-sm print-black-text">${item.name}</td>
+                        <td class="px-2 py-4 md:py-5 text-center text-[10px] md:text-xs font-bold text-slate-400 print-black-text">${item.valEX}</td>
+                        <td class="px-2 py-4 md:py-5 text-center text-[10px] md:text-xs font-bold text-slate-400 print-black-text">${item.valHW}</td>
+                        <td class="px-2 py-4 md:py-5 text-center text-[10px] md:text-xs font-bold text-slate-400 print-black-text">${item.noDT1 ? '<span class="text-slate-200">-</span>' : item.valDT1}</td>
+                        <td class="px-2 py-4 md:py-5 text-center text-[10px] md:text-xs font-bold text-slate-400 print-black-text">${item.noDT2 ? '<span class="text-slate-200">-</span>' : item.valDT2}</td>
+                        <td class="px-2 py-4 md:py-5 text-center text-[10px] md:text-xs font-bold text-slate-400 print-black-text">${item.noPT ? '<span class="text-slate-200">-</span>' : item.valPT}</td>
+                        <td class="px-2 py-4 md:py-5 text-center text-[10px] md:text-xs font-bold text-slate-400 print-black-text">${item.valPJ}</td>
+                        <td class="px-2 py-4 md:py-5 text-center text-[10px] md:text-xs font-black text-indigo-400 print-black-text">${item.noFinal ? '<span class="text-slate-200">-</span>' : item.valFinal}</td>
+                        <td class="px-4 md:px-8 py-4 md:py-5 text-center">
+                            <span class="px-2 md:px-3 py-1 rounded-lg text-[10px] md:text-xs font-black ${avgColor} print-black-text">${item.average}</span>
+                        </td>
+                        <td class="px-4 md:px-8 py-4 md:py-5 text-center no-print">
+                            <div class="flex items-center justify-center gap-2 opacity-50 group-hover:opacity-100 transition-opacity">
+                                <button onclick="editEntry(${item.id})" class="p-2 hover:bg-white hover:shadow-md rounded-xl text-indigo-500 transition-all" title="Edit">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                        <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                                    </svg>
+                                </button>
+                                <button onclick="removeEntry(${item.id})" class="p-2 hover:bg-white hover:shadow-md rounded-xl text-rose-500 transition-all" title="Hapus">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                container.innerHTML += row;
+            });
+
+            // Update Statistics
+            const finalAvg = data.length ? (totalAvg / data.length).toFixed(1) : "0.0";
+            document.getElementById('globalAverage').innerText = finalAvg;
+
+            let emoji = "✨";
+            if (finalAvg > 90) emoji = "🏆";
+            else if (finalAvg > 80) emoji = "🔥";
+            else if (finalAvg > 70) emoji = "👍";
+            else if (finalAvg > 0) emoji = "📚";
+            document.getElementById('statusEmoji').innerText = emoji;
+
+            // Render Annual Summary
+            renderSummary();
+        }
+
+        function renderSummary() {
+            const s1 = db.semester1.reduce((acc, c) => acc + c.average, 0);
+            const s1Avg = db.semester1.length ? (s1 / db.semester1.length).toFixed(1) : 0;
+
+            const s2 = db.semester2.reduce((acc, c) => acc + c.average, 0);
+            const s2Avg = db.semester2.length ? (s2 / db.semester2.length).toFixed(1) : 0;
+
+            const summaryEl = document.getElementById('annualSummary');
+
+            // Logic for comparison text
+            let comparisonText = "Menunggu data semester 2...";
+            let compColor = "text-slate-400";
+
+            if (db.semester2.length > 0 && db.semester1.length > 0) {
+                const diff = (s2Avg - s1Avg).toFixed(1);
+                if (diff > 0) {
+                    comparisonText = `Naik +${diff} poin dari Sem 1! 🚀`;
+                    compColor = "text-emerald-400";
+                } else if (diff < 0) {
+                    comparisonText = `Turun ${diff} poin. Ayo kejar! 💪`;
+                    compColor = "text-rose-400";
+                } else {
+                    comparisonText = "Stabil. Pertahankan! 👌";
+                    compColor = "text-indigo-300";
+                }
+            }
+
+            summaryEl.innerHTML = `
+                <div class="bg-white/5 p-4 rounded-2xl border border-white/10 print-black-text">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase mb-1">Rata-rata Sem 1</p>
+                    <p class="text-3xl font-black text-white print-black-text">${s1Avg}</p>
+                </div>
+                <div class="bg-white/5 p-4 rounded-2xl border border-white/10 print-black-text">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase mb-1">Rata-rata Sem 2</p>
+                    <p class="text-3xl font-black text-white print-black-text">${s2Avg}</p>
+                </div>
+                <div class="col-span-1 md:col-span-2 mt-2">
+                    <p class="text-xs font-medium ${compColor} tracking-wide print-black-text">${comparisonText}</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+
+</html>
+
